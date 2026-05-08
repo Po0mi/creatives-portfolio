@@ -1,6 +1,5 @@
 "use client";
 import { useState, useRef, useEffect, useCallback } from "react";
-import Link from "next/link";
 import gsap from "gsap";
 import "./Hero.scss";
 import { useHeroAnimation } from "@/hooks/useHeroAnimation";
@@ -35,9 +34,9 @@ export default function Hero() {
   const [volume, setVolume] = useState(0.8);
   const [videoAnimClass, setVideoAnimClass] = useState("");
   const [contentAnimClass, setContentAnimClass] = useState("");
-  const heroRef  = useRef<HTMLElement>(null);
-  const bgRef    = useRef<HTMLVideoElement>(null);
-  const glowRef  = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  const bgRef = useRef<HTMLVideoElement>(null);
+  const glowRef = useRef<HTMLDivElement>(null);
   const cooldown = useRef(false);
   const isOverSound = useRef(false);
   const activeIndexRef = useRef(activeIndex);
@@ -49,10 +48,18 @@ export default function Hero() {
   useEffect(() => {
     const glow = glowRef.current;
     if (!glow) return;
-    gsap.set(glow, { xPercent: -50, yPercent: -50, x: window.innerWidth / 2, y: window.innerHeight / 2 });
+    gsap.set(glow, {
+      xPercent: -50,
+      yPercent: -50,
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+    });
     const gx = gsap.quickTo(glow, "x", { duration: 1.4, ease: "power2.out" });
     const gy = gsap.quickTo(glow, "y", { duration: 1.4, ease: "power2.out" });
-    const onMove = (e: MouseEvent) => { gx(e.clientX); gy(e.clientY); };
+    const onMove = (e: MouseEvent) => {
+      gx(e.clientX);
+      gy(e.clientY);
+    };
     window.addEventListener("mousemove", onMove);
     return () => window.removeEventListener("mousemove", onMove);
   }, []);
@@ -83,7 +90,9 @@ export default function Hero() {
     setTimeout(() => {
       setActiveIndex(next);
       setVideoAnimClass(`hero__bg-video--enter-${enterDir}`);
-      setContentAnimClass(`hero__content--enter-${enterDir} hero__content--sliding`);
+      setContentAnimClass(
+        `hero__content--enter-${enterDir} hero__content--sliding`,
+      );
 
       setTimeout(() => {
         setVideoAnimClass("");
@@ -99,7 +108,10 @@ export default function Hero() {
 
       if (isOverSound.current) {
         setVolume((prev) => {
-          const next = Math.min(1, Math.max(0, prev + (e.deltaY < 0 ? 0.1 : -0.1)));
+          const next = Math.min(
+            1,
+            Math.max(0, prev + (e.deltaY < 0 ? 0.1 : -0.1)),
+          );
           setMuted(next === 0);
           return next;
         });
@@ -156,9 +168,6 @@ export default function Hero() {
           ))}
         </h1>
         <p className="hero__sub">{VIDEOS[activeIndex].sub}</p>
-        <Link href="/projects" className="hero__cta">
-          VIEW PROJECTS <span aria-hidden="true">&#9654;</span>
-        </Link>
       </div>
 
       <div className="hero__bottom">

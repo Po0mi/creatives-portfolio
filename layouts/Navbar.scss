@@ -75,12 +75,16 @@
 
       &:hover {
         color: #ffffff;
-        &::after { width: 100%; }
+        &::after {
+          width: 100%;
+        }
       }
 
       &.active {
         color: #ffffff;
-        &::after { width: 100%; }
+        &::after {
+          width: 100%;
+        }
       }
     }
   }
@@ -111,9 +115,16 @@
     }
 
     &.open {
-      .bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-      .bar:nth-child(2) { opacity: 0; width: 0; }
-      .bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+      .bar:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+      }
+      .bar:nth-child(2) {
+        opacity: 0;
+        width: 0;
+      }
+      .bar:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+      }
     }
   }
 
@@ -184,10 +195,14 @@
           transform 0.4s ease,
           color 0.2s ease;
 
-        &::after { display: none; }
+        &::after {
+          display: none;
+        }
 
         &:hover,
-        &.active { color: rgba(244, 243, 238, 0.5); }
+        &.active {
+          color: rgba(244, 243, 238, 0.5);
+        }
       }
     }
 
