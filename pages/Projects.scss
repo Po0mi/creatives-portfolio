@@ -1,0 +1,668 @@
+// ─── Section ──────────────────────────────────────────────
+
+.projects {
+  min-height: 100vh;
+  background: var(--bg-color);
+  padding-bottom: 80px;
+
+  &--fullscreen {
+    height: 100dvh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: 0;
+  }
+}
+
+// ─── Tabs ─────────────────────────────────────────────────
+
+.projects__tabs {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  padding: 92px 0 36px;
+  flex-shrink: 0;
+}
+
+.projects__tab {
+  font-family: var(--font-space-grotesk);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  padding: 9px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+
+  &:hover:not(.projects__tab--active) {
+    color: rgba(255, 255, 255, 0.7);
+    border-color: rgba(255, 255, 255, 0.35);
+  }
+
+  &--active {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.07);
+  }
+}
+
+// ─── Carousel Stage ───────────────────────────────────────
+
+.projects__stage {
+  position: relative;
+  flex: 1;
+  min-height: 0; // required so flex:1 collapses correctly in a column flex
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+
+  // Disable card transitions while the finger/cursor is actively dragging
+  // so cards follow instantly. On release the class is removed and the
+  // card transitions kick in — animating the spring-back or slide change.
+  &--dragging .projects__card {
+    transition: none;
+  }
+
+  &--dragging {
+    cursor: grabbing;
+  }
+}
+
+// ─── Cards ────────────────────────────────────────────────
+
+.projects__card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  // card center aligns to stage 50% mark; 48vw gives a large prominent card
+  width: clamp(400px, 100vw, 1200px);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &--active {
+    // --drag-offset shifts this card (and neighbours) during drag without
+    // moving the stage, so the section's overflow:hidden never clips them.
+    transform: translate(calc(-50% + var(--drag-offset, 0px)), -50%);
+    z-index: 3;
+  }
+
+  &--prev {
+    transform: translate(calc(-50% - 60vw + var(--drag-offset, 0px)), -50%)
+      rotate(-14deg) scale(0.82);
+    z-index: 2;
+    cursor: w-resize;
+  }
+
+  &--next {
+    transform: translate(calc(-50% + 60vw + var(--drag-offset, 0px)), -50%)
+      rotate(14deg) scale(0.82);
+    z-index: 2;
+    cursor: e-resize;
+  }
+
+  &--hidden-left {
+    transform: translate(calc(-50% - 120vw + var(--drag-offset, 0px)), -50%)
+      rotate(-20deg) scale(0.65);
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &--hidden-right {
+    transform: translate(calc(-50% + 120vw + var(--drag-offset, 0px)), -50%)
+      rotate(20deg) scale(0.65);
+    z-index: 1;
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+.projects__card-thumb {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+
+  .projects__card--active & {
+    box-shadow: 0 40px 80px rgba(0, 0, 0, 0.7);
+  }
+}
+
+.projects__card-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.projects__card-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.32);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+
+  .projects__card:hover & {
+    opacity: 1;
+  }
+}
+
+.projects__play-icon {
+  width: 60px;
+  height: 60px;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  padding-left: 4px;
+}
+
+// ─── Drag Hint ────────────────────────────────────────────
+
+.projects__drag-hint {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  pointer-events: none;
+  animation: hint-in 0.6s ease both, hint-out 0.5s ease 2.5s forwards;
+}
+
+.projects__drag-hint--hide {
+  animation: hint-out 0.25s ease forwards;
+}
+
+.projects__drag-hint-label {
+  font-family: var(--font-space-grotesk);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  white-space: nowrap;
+}
+
+.projects__drag-hint-arrow {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.25);
+  animation: hint-nudge 1.4s ease-in-out infinite;
+
+  &:last-child {
+    animation-delay: 0.2s;
+  }
+}
+
+@keyframes hint-in {
+  from { opacity: 0; transform: translateX(-50%) translateY(8px); }
+  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+
+@keyframes hint-out {
+  to { opacity: 0; transform: translateX(-50%) translateY(6px); }
+}
+
+@keyframes hint-nudge {
+  0%, 100% { transform: translateX(0); }
+  50%       { transform: translateX(4px); }
+}
+
+.projects__drag-hint-arrow:first-child {
+  animation-name: hint-nudge-left;
+}
+
+@keyframes hint-nudge-left {
+  0%, 100% { transform: translateX(0); }
+  50%       { transform: translateX(-4px); }
+}
+
+// ─── Carousel Info ────────────────────────────────────────
+
+.projects__info {
+  flex-shrink: 0;
+  text-align: center;
+  padding: 18px 20px 10px;
+}
+
+.projects__info-category {
+  font-family: var(--font-space-grotesk);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  display: block;
+  margin-bottom: 8px;
+}
+
+.projects__info-title {
+  font-family: var(--font-space-grotesk);
+  font-size: clamp(1.75rem, 3.5vw, 3rem);
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.025em;
+  margin: 0 0 18px;
+}
+
+.projects__info-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 22px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  background: transparent;
+  color: #ffffff;
+  font-family: var(--font-space-grotesk);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.85);
+  }
+
+  span {
+    font-size: 0.55rem;
+  }
+}
+
+// ─── Dots ─────────────────────────────────────────────────
+
+.projects__dots {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 0 20px;
+}
+
+.projects__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition:
+    background 0.2s ease,
+    transform 0.25s ease;
+
+  &--active {
+    background: #ffffff;
+    transform: scale(1.5);
+  }
+
+  &:hover:not(.projects__dot--active) {
+    background: rgba(255, 255, 255, 0.5);
+  }
+}
+
+// ─── Grid ─────────────────────────────────────────────────
+
+.projects__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding: 0 clamp(24px, 6vw, 100px) 60px;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (max-width: 560px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.projects__grid-card {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover {
+    transform: translateY(-5px);
+
+    .projects__card-thumb {
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+
+    .projects__card-overlay {
+      opacity: 1;
+    }
+  }
+
+  .projects__card-thumb {
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    transition: border-color 0.2s ease;
+  }
+}
+
+.projects__card-info {
+  padding: 12px 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.projects__card-category {
+  font-family: var(--font-space-grotesk);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.projects__card-title {
+  font-family: var(--font-space-grotesk);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+// ─── List ─────────────────────────────────────────────────
+
+.projects__list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 clamp(24px, 6vw, 100px) 60px;
+}
+
+.projects__list-item {
+  display: grid;
+  grid-template-columns: 44px 180px 1fr 36px;
+  align-items: center;
+  gap: 28px;
+  padding: 18px 8px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: #ffffff;
+  width: 100%;
+  transition: background 0.2s ease;
+
+  &:first-child {
+    border-top: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.03);
+
+    .projects__list-play {
+      color: rgba(255, 255, 255, 0.55);
+    }
+
+    .projects__list-title {
+      color: #ffffff;
+    }
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 36px 120px 1fr 28px;
+    gap: 16px;
+  }
+}
+
+.projects__list-num {
+  font-family: var(--font-space-grotesk);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.22);
+  letter-spacing: 0.06em;
+  text-align: right;
+}
+
+.projects__list-thumb {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  flex-shrink: 0;
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.projects__list-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.projects__list-title {
+  font-family: var(--font-space-grotesk);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.8);
+  margin: 0;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color 0.2s ease;
+}
+
+.projects__list-category {
+  font-family: var(--font-inter);
+  font-size: 0.6875rem;
+  color: rgba(255, 255, 255, 0.55);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+}
+
+.projects__list-play {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.25);
+  transition: color 0.2s ease;
+}
+
+// ─── Modal ────────────────────────────────────────────────
+
+.projects__modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.9);
+  backdrop-filter: blur(12px);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: modal-bg-in 0.25s ease;
+}
+
+@keyframes modal-bg-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.projects__modal {
+  width: 100%;
+  max-width: 920px;
+  background: #111110;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  animation: modal-slide-up 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes modal-slide-up {
+  from {
+    transform: translateY(30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.projects__modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 24px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.projects__modal-category {
+  font-family: var(--font-space-grotesk);
+  font-size: 0.625rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  display: block;
+  margin-bottom: 5px;
+}
+
+.projects__modal-title {
+  font-family: var(--font-space-grotesk);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+
+.projects__modal-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease;
+
+  &:hover {
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.65);
+  }
+}
+
+.projects__modal-video {
+  display: block;
+  width: 100%;
+  // Portrait videos: shrink to fit the viewport instead of overflowing
+  max-height: 75vh;
+  object-fit: contain;
+  background: #000000;
+}
+
+// ─── Responsive ───────────────────────────────────────────
+
+@media (max-width: 768px) {
+  // Tabs sit just below the full-width mobile navbar (56px)
+  .projects__tabs {
+    padding: 76px 1rem 24px;
+    flex-wrap: wrap;
+  }
+
+  // Active card can be full viewport width; side cards stay off-screen
+  .projects__card {
+    width: clamp(260px, 92vw, 1200px);
+  }
+
+  .projects__info {
+    padding: 14px 1rem 8px;
+  }
+
+  .projects__info-title {
+    font-size: clamp(1.35rem, 5.5vw, 2rem);
+    margin-bottom: 14px;
+  }
+
+  .projects__dots {
+    padding: 10px 0 16px;
+  }
+
+  // Grid: 2 → 1 earlier on mobile
+  .projects__grid {
+    gap: 16px;
+  }
+
+  // Modal: tighter padding
+  .projects__modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .projects__modal {
+    max-height: 92dvh;
+    overflow-y: auto;
+    animation: modal-slide-up 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .projects__modal-header {
+    padding: 16px 16px 14px;
+  }
+
+  .projects__modal-title {
+    font-size: 1rem;
+  }
+
+  .projects__modal-video {
+    max-height: 60vh;
+  }
+}
+
+@media (max-width: 400px) {
+  // Hide thumbnail on very small screens — number + info + play is enough
+  .projects__list-item {
+    grid-template-columns: 28px 1fr 24px;
+    gap: 12px;
+    padding: 14px 4px;
+  }
+
+  .projects__list-thumb {
+    display: none;
+  }
+
+  .projects__list-title {
+    font-size: 0.875rem;
+  }
+}
